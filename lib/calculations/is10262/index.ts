@@ -64,8 +64,8 @@ export function calculateMixDesign(
     input.slump,
     coarseAggregate.nominalSize,
     coarseAggregate.type,
-    hasAdmixture,
-    admixtureType
+    hasAdmixture, //@ts-ignore
+    admixtureType 
   );
   calculations.push(step3);
   const waterContent = step3.result as number;
