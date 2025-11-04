@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -14,9 +15,13 @@ import {
   RotateCcw,
   AlertCircle,
   FileText,
+  Loader2,
 } from "lucide-react";
 import { MixDesignResult } from "@/types/mixDesign";
 import { formatNumber, formatDate } from "@/lib/utils/formatters";
+import { exportMixDesignToPDF } from "@/lib/utils/exportPDF";
+import { exportMixDesignToCSV } from "@/lib/utils/exportCSV";
+import { toast } from "sonner";
 
 interface ResultsStepProps {
   result: MixDesignResult;
@@ -25,6 +30,35 @@ interface ResultsStepProps {
 }
 
 export function ResultsStep({ result, onReset, onBack }: ResultsStepProps) {
+  const [isExportingPDF, setIsExportingPDF] = useState(false);
+  const [isExportingCSV, setIsExportingCSV] = useState(false);
+
+  const handleExportPDF = async () => {
+    setIsExportingPDF(true);
+    try {
+      exportMixDesignToPDF(result);
+      toast.success("PDF exported successfully!");
+    } catch (error) {
+      console.error("PDF export error:", error);
+      toast.error("Failed to export PDF. Please try again.");
+    } finally {
+      setIsExportingPDF(false);
+    }
+  };
+
+  const handleExportCSV = async () => {
+    setIsExportingCSV(true);
+    try {
+      exportMixDesignToCSV(result);
+      toast.success("CSV exported successfully!");
+    } catch (error) {
+      console.error("CSV export error:", error);
+      toast.error("Failed to export CSV. Please try again.");
+    } finally {
+      setIsExportingCSV(false);
+    }
+  };
+
   if (!result) {
     return (
       <Card>
@@ -329,12 +363,27 @@ export function ResultsStep({ result, onReset, onBack }: ResultsStepProps) {
               </Button>
             </div>
             <div className="flex gap-3">
-              <Button variant="outline">
-                <FileText className="mr-2 h-4 w-4" />
+              <Button
+                variant="outline"
+                onClick={handleExportCSV}
+                disabled={isExportingCSV}
+              >
+                {isExportingCSV ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <FileText className="mr-2 h-4 w-4" />
+                )}
                 Export CSV
               </Button>
-              <Button>
-                <Download className="mr-2 h-4 w-4" />
+              <Button
+                onClick={handleExportPDF}
+                disabled={isExportingPDF}
+              >
+                {isExportingPDF ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Download className="mr-2 h-4 w-4" />
+                )}
                 Download PDF
               </Button>
             </div>
